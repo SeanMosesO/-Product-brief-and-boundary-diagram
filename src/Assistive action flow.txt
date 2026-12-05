@@ -1,0 +1,9 @@
+flowchart TD
+    A[User pauses typing or clicks 'Draft with AI'] --> B[Frontend captures editor context]
+    B --> C[Backend formats structured prompt]
+    C --> D[Model generates inline suggestion]
+    D --> E[Frontend renders ghost text / suggestion card]
+    E --> F{User Decision}
+    F -->|Presses Tab / Clicks Accept| G[Frontend commits text to editor state]
+    F -->|Presses Esc / Clicks Dismiss| H[Frontend clears suggestion overlay]
+    F -->|Clicks Edit / Refine| I[Frontend opens inline refinement prompt]

@@ -1,0 +1,152 @@
+[
+  {
+    "id": "chat-flow",
+    "name": "Multi-Turn Chat Flow",
+    "steps": [
+      {
+        "id": "chat-1",
+        "actor": "User",
+        "description": "Opens the chat workspace and submits an initial prompt.",
+        "isFallback": false
+      },
+      {
+        "id": "chat-2",
+        "actor": "Frontend",
+        "description": "Renders an optimistic user message bubble, disables duplicate submission, and sends POST /api/chat.",
+        "isFallback": false
+      },
+      {
+        "id": "chat-3",
+        "actor": "Backend",
+        "description": "Authenticates the session, attaches system instructions, and opens a streaming connection to the LLM.",
+        "isFallback": false
+      },
+      {
+        "id": "chat-4",
+        "actor": "Model",
+        "description": "Generates response tokens incrementally and emits a completion signal.",
+        "isFallback": false
+      },
+      {
+        "id": "chat-5",
+        "actor": "Frontend",
+        "description": "Streams tokens into the assistant message bubble, re-enables input, and sends full history on the follow-up turn.",
+        "isFallback": false
+      }
+    ]
+  },
+  {
+    "id": "assistive-action-flow",
+    "name": "Assistive Action Flow",
+    "steps": [
+      {
+        "id": "assist-1",
+        "actor": "User",
+        "description": "Pauses typing in an active field or clicks the inline 'Draft with AI' trigger.",
+        "isFallback": false
+      },
+      {
+        "id": "assist-2",
+        "actor": "Frontend",
+        "description": "Captures field context and sends a debounced, abortable request to /api/assist.",
+        "isFallback": false
+      },
+      {
+        "id": "assist-3",
+        "actor": "Model",
+        "description": "Generates a low-latency inline completion candidate matching field constraints.",
+        "isFallback": false
+      },
+      {
+        "id": "assist-4",
+        "actor": "Frontend",
+        "description": "Displays muted ghost text with keyboard affordances (Tab to accept, Esc to dismiss).",
+        "isFallback": false
+      },
+      {
+        "id": "assist-5",
+        "actor": "User",
+        "description": "Presses Tab to commit the suggestion into state or Esc to discard it without side effects.",
+        "isFallback": false
+      }
+    ]
+  },
+  {
+    "id": "review-approval-flow",
+    "name": "Review and Approval Flow",
+    "steps": [
+      {
+        "id": "review-1",
+        "actor": "User",
+        "description": "Requests an action with external side effects (e.g., sending an email or updating a record).",
+        "isFallback": false
+      },
+      {
+        "id": "review-2",
+        "actor": "Model",
+        "description": "Returns a structured tool_call payload instead of executing the mutation directly.",
+        "isFallback": false
+      },
+      {
+        "id": "review-3",
+        "actor": "Backend",
+        "description": "Halts execution, stores a short-lived pending approval token, and returns an action preview.",
+        "isFallback": false
+      },
+      {
+        "id": "review-4",
+        "actor": "Frontend",
+        "description": "Renders an Approval Gate card displaying editable parameters alongside Approve and Reject buttons.",
+        "isFallback": false
+      },
+      {
+        "id": "review-5",
+        "actor": "User",
+        "description": "Explicitly clicks Approve to authorize execution or Reject to cancel the pending action.",
+        "isFallback": false
+      },
+      {
+        "id": "review-6",
+        "actor": "External Tool",
+        "description": "Executes the verified API call upon approval and returns an audit receipt ID.",
+        "isFallback": false
+      }
+    ]
+  },
+  {
+    "id": "fallback-state-flow",
+    "name": "Fallback State Flow",
+    "steps": [
+      {
+        "id": "fallback-1",
+        "actor": "Frontend",
+        "description": "Dispatches an AI request with an active network listener and client-side timeout watchdog.",
+        "isFallback": false
+      },
+      {
+        "id": "fallback-2",
+        "actor": "Frontend",
+        "description": "Fallback (Network Error): Preserves unsent prompt text on disconnect/503 and exposes a one-click Retry action.",
+        "isFallback": true
+      },
+      {
+        "id": "fallback-3",
+        "actor": "Backend",
+        "description": "Fallback (Model Timeout): Aborts stalled inference at 30s, retains partial tokens, and offers Continue Generating.",
+        "isFallback": true
+      },
+      {
+        "id": "fallback-4",
+        "actor": "Model",
+        "description": "Fallback (Policy / Low Confidence): Returns a structured refusal or low-confidence flag with an Edit & Rephrase prompt helper.",
+        "isFallback": true
+      },
+      {
+        "id": "fallback-5",
+        "actor": "User",
+        "description": "Triggers the contextual recovery control (Retry, Continue, or Rephrase) to resume the workflow.",
+        "isFallback": false
+      }
+    ]
+  }
+]

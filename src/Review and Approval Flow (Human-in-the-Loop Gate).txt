@@ -1,0 +1,27 @@
+sequenceDiagram
+    actor User
+    participant Frontend
+    participant Backend
+    participant Model
+    participant ExternalTool as External Tool
+
+    User->>Frontend: Requests action ("Send update email to client")
+    Frontend->>Backend: POST /api/agent/plan
+    Backend->>Model: Evaluates intent & available tools
+    Model-->>Backend: Returns tool_call payload (send_email)
+    Backend->>Backend: Halts execution & creates pending_action record
+    Backend-->>Frontend: Returns structured ActionPreview card
+    Frontend->>User: Renders editable parameters + Approve / Reject buttons
+    alt User Approves
+        User->>Frontend: Clicks "Approve & Execute"
+        Frontend->>Backend: POST /api/agent/execute { actionId, confirmedParams }
+        Backend->>ExternalTool: Executes authenticated API call
+        ExternalTool-->>Backend: Returns 200 OK (receipt ID)
+        Backend-->>Frontend: Confirms execution status
+        Frontend->>User: Displays success badge & audit link
+    else User Rejects
+        User->>Frontend: Clicks "Cancel Action"
+        Frontend->>Backend: POST /api/agent/reject { actionId }
+        Backend-->>Frontend: Marks action cancelled
+        Frontend->>User: Confirms no external action was taken
+    end

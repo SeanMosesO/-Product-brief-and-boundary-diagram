@@ -1,0 +1,14 @@
+flowchart TD
+    Start[Frontend dispatches AI request] --> Check{Response Outcome}
+    
+    Check -->|Connection Dropped / 503| NetErr[Fallback 1: Network Error]
+    NetErr --> NetUI[Frontend preserves unsent prompt & shows offline banner]
+    NetUI --> NetRec[User clicks 'Retry' -> Replays cached payload]
+
+    Check -->|Exceeds 30s SLA / Partial Stream| TimeoutErr[Fallback 2: Model Timeout]
+    TimeoutErr --> TimeUI[Backend aborts stream; Frontend marks partial output incomplete]
+    TimeUI --> TimeRec[User clicks 'Continue Generating' or 'Retry with Faster Model']
+
+    Check -->|Safety Filter / Low Confidence| PolicyErr[Fallback 3: Policy Refusal / Low Confidence]
+    PolicyErr --> PolUI[Model/Backend returns structured refusal code]
+    PolUI --> PolRec[Frontend displays neutral explanation + 'Rephrase Prompt' helper]
